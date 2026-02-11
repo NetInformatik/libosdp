@@ -587,6 +587,8 @@ static int cp_decode_response(struct osdp_pd *pd, uint8_t *buf, int len)
 		break;
 	case REPLY_RAW:
 		if (len < REPLY_RAW_DATA_LEN) {
+			LOG_ERR("Invalid REPLY_RAW length (%d): %s", len, osdp_reply_to_string(buf, len));
+
 			break;
 		}
 		event.type = OSDP_EVENT_CARDREAD;
@@ -597,6 +599,9 @@ static int cp_decode_response(struct osdp_pd *pd, uint8_t *buf, int len)
 		event.cardread.direction = 0; /* un-specified */
 		t1 = (event.cardread.length + 7) / 8; /* len: bytes */
 		if (t1 != (len - REPLY_RAW_DATA_LEN)) {
+			LOG_ERR("REPLY_RAW data length mismatch: expected %d bits (%d bytes) but got %d bytes: %s",
+				event.cardread.length, t1, len - REPLY_RAW_DATA_LEN, osdp_reply_to_string(buf, len));
+
 			break;
 		}
 		memcpy(event.cardread.data, buf + pos, t1);

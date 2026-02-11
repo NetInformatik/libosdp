@@ -265,3 +265,20 @@ void osdp_get_status_mask(const osdp_t *ctx, uint8_t *bitmask)
 		}
 	}
 }
+
+const char* osdp_reply_to_string(uint8_t *buf, int len)
+{
+	static char str[257]; // 128 bytes of data in hex = 256 chars + null terminator
+
+	if (len > 128) {
+		return "CANNOT DISPLAY: TOO LONG";
+	}
+
+	for (int i = 0; i < len; i++) {
+		sprintf(str + (i * 2), "%02X", buf[i]);
+	}
+
+	str[len * 2] = '\0'; // Null-terminate the string
+
+	return str;
+}
